@@ -13,6 +13,10 @@ before run need to paste the SUPABASE_SERVICE_ROLE_KEY, because the secret and p
 - **Node.js** (v18+ recommended)
 - A **Supabase** project with a `production_orders` table
 
+### Database Schema & Seed Data
+The complete PostgreSQL schema and sample seed data are provided in `schema.sql`.
+Run the contents of `schema.sql` in the Supabase **SQL Editor** to create the `production_orders` table and populate initial sample records (`OI001`–`OI003`).
+
 # Database setup
 Run the following SQL in your Supabase **SQL Editor** to create the table and expose it to the Data API:
 
@@ -86,6 +90,95 @@ Unique Sequential Order IDs: Order IDs follow a deterministic OI + 3-digit zero-
 
 Local Development Ports: Frontend and backend are assumed to run locally on standard ports (5173 and 3000) with CORS enabled on the Express server.
 
+## 6. Unit Tests & Testing Strategy
+
+### Testing Strategy
+To ensure reliability across both client state transitions and backend persistence without requiring live database mutations during automated test runs, the testing strategy follows a **layered approach**:
+
+1. **Unit Testing (Pinia Store & Business Logic):**
+   - **Scope:** Tests `useOrderStore` actions (`fetchOrders`, `addOrder`, `toggleOrderStatus`) in isolation using **Vitest** with mocked `fetch` responses.
+   - **Key Assertions:** Verifies snake_case-to-PascalCase field mapping (`order_id` $\rightarrow$ `Order_Id`), optimistic/synchronized state updates, and strict two-state transitions (`Pending` $\leftrightarrow$ `In Progress`).
+2. **Form Input Validation Testing:**
+   - **Scope:** Verifies `OrderForm.vue` boundary conditions—rejecting empty/whitespace product names, non-positive quantities ($\le 0$), and missing due dates before any network request is dispatched.
+3. **API & Integration Smoke Testing:**
+   - **Scope:** Validates Express REST endpoints (`GET /api/orders`, `POST /api/orders`, `PATCH /api/orders/:orderId/status`) against Supabase PostgreSQL constraints, ensuring proper HTTP status codes (`200`, `201`, `400`, `500`) and persistence across page reloads.
+
+### Running the Unit Tests
+Run the frontend unit test suite from the project root directory:
+bash
+npm test
+
 # Ai Usage Log
-I using gemini only
-I using ai to teach me the vue.js and node.js bacause before i using this two language I only know node.js for javascript, and using html+css for frontend. I never try using express to connect supabase before this i using another way so i need to learn again and i think i will do myself and using ai to increase efficiency。
+Throughout this project, **Google Gemini** was used as a pair-programming and debugging assistant across key development milestones. Below is a structured log of the representative prompts, key outputs, and how they were adapted into the codebase.
+
+I using the chatgpt to help me to do the readme
+
+### 1. Supabase Data API & Backend Debugging
+- **Prompt Provided:**
+  > "My Express backend returns a 500 error / permission denied when querying the `production_orders` table in Supabase even when using the service role key. How do I expose the table and fix permissions?"
+- **Relevant AI Output:**
+  > Suggested checking Supabase **Integrations -> Data API -> Settings -> Exposed tables** to ensure `production_orders` is enabled, disabling Row Level Security (`ALTER TABLE production_orders DISABLE ROW LEVEL SECURITY;`) or granting explicit permissions (`GRANT ALL ON TABLE production_orders TO service_role;`), and isolating secrets via `.gitignore` and `.env.example`.
+- **How It Was Incorporated / Modified:**
+  - Enabled `production_orders` in the Supabase Data API settings and executed the `GRANT` SQL statements.
+  - Added `.env` and `*.env` to `.gitignore` to prevent secret key revocation on GitHub pushes, and created `backend/.env.example` for safe repository submission.
+
+### 2. Pinia Store Unit Testing (Vitest)
+- **Prompt Provided:**
+  > "Write Vitest unit tests for my Pinia store to test fetching orders and toggling order status between Pending and In Progress without hitting the live database."
+- **Relevant AI Output:**
+  > Provided a `vitest` test suite using `setActivePinia(createPinia())` and `vi.stubGlobal('fetch', ...)` to mock API responses and verify state updates.
+- **How It Was Incorporated / Modified:**
+  - Replaced the generic `useOrderStore` and `global.fetch` in the AI's boilerplate with the actual store name (`ProductOrderData`) and `vi.stubGlobal` to satisfy strict browser TypeScript checks.
+  - Aligned mock payload keys (`order_ID` instead of `order_id`, lowercase `status` instead of `Status`) and added optional chaining (`store.orders[0]?.status`) to match `productOrder` interface definitions in `src/stores/productStores.ts`.
+
+### 3. Database Schema & Engineering Documentation
+- **Prompt Provided:**
+  > "Help me structure a `schema.sql` file with seed data and draft documentation sections covering technical choices, architecture, scalability, and testing strategy."
+- **Relevant AI Output:**
+  > Generated a PostgreSQL `CREATE TABLE` + `INSERT` seed script and a structured markdown outline detailing the 3-tier Vue 3 / Express / Supabase architecture and scaling strategies (Redis caching, pagination, database sequences).
+- **How It Was Incorporated / Modified:**
+  - Saved the SQL definitions to `backend/schema.sql` and adjusted constraints/column definitions to match the exact fields used by the Express endpoints.
+  - Reviewed and tailored the architecture diagram, development assumptions, and testing strategy in `README.md` to accurately reflect the final implementation.
+
+url gemini : https://share.gemini.google/N8h9gxpcZQVO
+url chatgpt: https://chatgpt.com/share/6b1827bb-34d4-83ec-a4fa-eb789dd6c500
+
+
+## 6. Leadership and Ownership
+
+Technical Decisions and Justifications
+
+1. Framework Selection (Vue.js)
+
+I chose Vue.js because I wanted to follow the technical requirements and expectations of this assessment. Although I am more familiar with HTML and could potentially achieve a more polished result using technologies I am comfortable with, I saw this as an opportunity to work with Vue.js and demonstrate my ability to adapt to the project's requirements.
+
+2. Data Storage (Database)
+
+I prefer using a database because it provides a more reliable and structured way to store and manage data. Compared to temporary storage, a database helps prevent data loss and allows information to remain available even after the application is closed or restarted.
+
+3. Code Structure and Design
+
+I decided to separate the CSS and Vue code into different files to keep the project clean and organized. This reduces unnecessary code in a single file and makes it easier for developers to focus on specific parts of the application. For example, when reviewing the Vue logic, developers can directly access the relevant code without having to go through large amounts of CSS.
+
+I believe this approach improves readability, maintainability, and the overall development experience.
+
+4. Future Scalability
+
+If the number of users increases in the future, my priority would be to maintain the application's stability and reliability. I would evaluate whether the current database and hosting services can handle the increased workload. For example, I may consider upgrading to a paid Supabase plan or exploring alternative services that provide better performance, scalability, and reliability.
+
+My decision would depend on the application's actual requirements, usage, and budget.
+
+5. Problem-Solving and Debugging
+
+When encountering bugs, I would first investigate the problem independently by reviewing the code and identifying the possible cause. If I am unable to resolve the issue on my own, I would use AI tools as an additional resource to help analyze the problem, understand possible solutions, and improve my debugging process.
+
+However, I would still review and test the suggested solutions before implementing them to ensure that they are correct and suitable for the project.
+
+
+## 7. Bonus – User Experience Improvement
+Order Form and Order Table Toggle
+As an additional feature, I implemented a toggle button that allows users to switch between the Order Form and Order Table views.
+
+This provides a simpler and cleaner user experience by allowing users to focus on one section at a time instead of displaying everything on the screen simultaneously. Users can easily switch between creating new orders and viewing existing orders with a single click.
+
+Although this is a small enhancement, I believe it improves the dashboard's usability, keeps the interface organized, and makes order management more convenient.
