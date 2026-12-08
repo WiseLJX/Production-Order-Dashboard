@@ -11,9 +11,23 @@ const Due_Date = ref(' ')
 // get today date and format 'YYYY-MM-DD'
 const today = new Date().toISOString().split('T')[0]
 
-function StoreOrder() {
-  if(!Product_Name.value.trim() || Quantity.value <=0 || !Due_Date.value) return productOrder.addOrder(Product_Name.value, Quantity.value, Due_Date.value)
+const StoreOrder = async () => {
+  if(!Product_Name.value.trim() || Quantity.value <=0 || !Due_Date.value) {
+    return
+  }
+  
+  const nextNumber = String(productOrder.orders.length + 1).padStart(3, '0')
+  const generatedId = `OI${nextNumber}`
+
+  await productOrder.addOrder({
+    Order_Id: generatedId,
+    Product_Name: Product_Name.value.trim(),
+    Quantity: Quantity.value,
+    Due_Date: Due_Date.value
+  })
+  
   // clear the buffer and prepare for next adding order
+
   Product_Name.value = ' '
   Quantity.value = 1
   Due_Date.value = ' '

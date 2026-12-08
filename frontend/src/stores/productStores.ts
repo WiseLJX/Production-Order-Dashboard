@@ -9,65 +9,92 @@ export interface productOrder {
   Due_Date: string
 }
 
+const API_URL = 'http://localhost:3000/api/orders'
+
 export const ProductOrderData = defineStore('order', () => {
+  const orders = ref<productOrder[]>([])
+  const isLoading = ref(false)
+  const errorMessage = ref<string | null>(null)
   
   // store the data in the supabase()
-  const orders = ref<productOrder[]>([
-    {Order_Id: 'OI001', Product_Name: 'Chip potato', Quantity: 3, status: 'Pending', Due_Date: '8-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
-    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'}
-    
-  ])
+  async function fetchOrders() {
+    isLoading.value = true
+    errorMessage.value = null
+    try {
+      const response = await fetch(API_URL)
+      if (!response.ok) throw new Error('获取订单列表失败')
+      const data = await response.json()
+
+      // Map the database fields returned by the backend to the fields used by the frontend components.
+      orders.value = data.map((item: any) => ({
+        Order_Id: item.order_ID, 
+        Product_Name: item.product_name,
+        Quantity: item.quantity,
+        status: item.status,
+        Due_Date: item.due_date
+      }))
+    } catch (err: any) {
+      errorMessage.value = err.message || 'Network request error'
+    } finally {
+      isLoading.value = false
+    }
+  }
 
   // add new order
-  function addOrder(ProductName: string, Quantities: number, DueDate: string){
-    orders.value.push({
-      Order_Id: ' ',
-      Product_Name: ProductName,
-      Quantity: Quantities,
-      status: 'Pending',
-      Due_Date: DueDate
-    })
-    
+  async function addOrder(newOrder: Omit<productOrder, 'status'>){
+    errorMessage.value = null
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          order_ID: newOrder.Order_Id, 
+          product_name: newOrder.Product_Name,
+          quantity: newOrder.Quantity,
+          due_date: newOrder.Due_Date
+        })
+      })
+
+      if (!response.ok) {
+        const errData = await response.json()
+        throw new Error(errData.error || 'Create Order Failed')
+      }
+
+      const created = await response.json()
+      orders.value.push({
+        Order_Id: created.order_ID,
+        Product_Name: created.product_name,
+        Quantity: created.quantity,
+        status: created.status,
+        Due_Date: created.due_date
+      })
+    } catch (err: any) {
+      errorMessage.value = err.message || 'Create Order Failed'
+    }
   }
 
   // update the status from pending to In progress or completed
-  function toggleOrderStatus(id: string) {
+  async function toggleOrderStatus(orderId: string) {
+    const target = orders.value.find((o) => o.Order_Id === orderId)
+    if (!target) return
 
-    // use .find() to check the data like the for loop
-    // and then compare with the data you key in
-    const target = orders.value.find(item => item.Order_Id === id)
-    if(target) {
-      target.status = target.status === 'Pending' ? 'In Progress' : 'Pending'
+    const nextStatus = target.status === 'Pending' ? 'In Progress' : 'Pending'
+
+    try {
+      // encodeURIComponent 防止编号里带特殊符号导致 URL 出错
+      const response = await fetch(`${API_URL}/${encodeURIComponent(orderId)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus })
+      })
+
+      if (!response.ok) throw new Error('更新状态失败')
+      target.status = nextStatus
+    } catch (err: any) {
+      errorMessage.value = err.message || '状态更新失败'
     }
   }
 
 
-  return {orders, addOrder, toggleOrderStatus}
+  return {orders,isLoading,errorMessage,fetchOrders,addOrder,toggleOrderStatus}
 })
