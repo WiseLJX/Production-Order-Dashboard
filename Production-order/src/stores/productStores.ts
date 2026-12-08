@@ -14,7 +14,35 @@ export const ProductOrderData = defineStore('order', () => {
   // store the data in the supabase()
   const orders = ref<productOrder[]>([
     {Order_Id: 'OI001', Product_Name: 'Chip potato', Quantity: 3, status: 'Pending', Due_Date: '8-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
+    {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'},
     {Order_Id: 'OI002', Product_Name: 'Mister Potato', Quantity: 5, status: 'In Progress', Due_Date: '5-12-2027'}
+    
   ])
 
   // add new order
