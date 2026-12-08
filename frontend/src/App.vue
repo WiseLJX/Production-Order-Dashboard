@@ -1,5 +1,13 @@
 <script setup lang="ts">
 import {useRouter} from 'vue-router'
+import { onMounted } from 'vue'
+import { ProductOrderData } from './stores/productStores'
+
+const productData = ProductOrderData()
+
+onMounted(() => {
+  productData.fetchOrders()
+})
 
 const router = useRouter();
 </script>

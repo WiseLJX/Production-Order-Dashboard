@@ -20,16 +20,16 @@ router.get('/', async (req, res) => {
 
 // create new order an save into supabase
 router.post('/', async (req, res) => {
-  const { order_code, product_name, quantity, due_date } = req.body
+  const { order_ID, product_name, quantity, due_date } = req.body
 
   // Basic parameter validation
-  if (!order_code || !product_name || !quantity || quantity <= 0 || !due_date) {
+  if (!order_ID || !product_name || !quantity || quantity <= 0 || !due_date) {
     return res.status(400).json({ error: 'Please provide complete and valid order information.' })
   }
 
   const { data, error } = await supabase
     .from('production_orders')
-    .insert([{ order_code, product_name, quantity, status: 'Pending', due_date }])
+    .insert([{ order_ID, product_name, quantity, status: 'Pending', due_date }])
     .select()
     .single()
 
@@ -50,7 +50,7 @@ router.patch('/:id/status', async (req, res) => {
   const { data, error } = await supabase
     .from('production_orders')
     .update({ status })
-    .eq('id', id)
+    .eq('order_ID', id)
     .select()
     .single()
 
